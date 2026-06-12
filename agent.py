@@ -152,7 +152,7 @@ def send_to_wechat(dest: dict, image_url: str, subtitle: str,
     send_key = os.environ.get("SERVERCHAN_KEY", "")
 
     month_day = datetime.strptime(date_str, "%Y-%m-%d").strftime("%m/%d")
-    title = f"山河揽胜 · {dest['name']} {month_day}"
+    title = f"山河揽胜 · 旅游攻略 · {dest['name']} {month_day}"
 
     cover = f"![{dest['name']}]({image_url})"
     sub_line = f"> ✈️ {subtitle}" if subtitle else ""

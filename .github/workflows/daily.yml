@@ -2,7 +2,7 @@ name: 山河揽胜 · 每日旅游攻略
 
 on:
   schedule:
-    - cron: '0 1 * * *'  # 每天 UTC 1:00 = 北京时间 9:00
+    - cron: '0 23 * * *'  # 每天 UTC 23:00 = 北京时间次日 7:00（缓冲GitHub延迟）
   workflow_dispatch:
 
 jobs:
