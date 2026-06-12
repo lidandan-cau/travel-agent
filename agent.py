@@ -3,12 +3,12 @@
 山河揽胜 · 每日旅游攻略 Agent
 - 365个中国名山大川，一天一地点，一年转完一圈
 - DeepSeek 生成图文攻略（景点介绍、路线、费用、美食、住宿、习俗）
-- Wikipedia 自动搜图
+- Wikipedia 搜图，失败时用目的地名称作种子的 Picsum 唯一图片
 - 通过 Server酱 推送到微信
 """
 
 import os
-import json
+import urllib.parse
 import requests
 from datetime import datetime
 
@@ -18,26 +18,15 @@ from destinations import DESTINATIONS
 
 
 # ────────────────────────────────────────
-# 图片获取（Wikipedia）
+# 图片获取
 # ────────────────────────────────────────
 
-# 按分类的备用封面图（Unsplash 精选，稳定链接）
-FALLBACK_IMAGES = {
-    "五岳":    "https://images.unsplash.com/photo-1508739773434-c26b3d09e071?w=1200",
-    "四大佛山": "https://images.unsplash.com/photo-1603210151471-a4b9b0980a7b?w=1200",
-    "道教圣地": "https://images.unsplash.com/photo-1503220317375-aaad61436b1b?w=1200",
-    "西藏":    "https://images.unsplash.com/photo-1544652478-6653e09f18a2?w=1200",
-    "新疆":    "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200",
-    "云南":    "https://images.unsplash.com/photo-1518623489648-a173ef7824f3?w=1200",
-    "四川":    "https://images.unsplash.com/photo-1501854140801-50d01698950b?w=1200",
-    "东北":    "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1200",
-    "内蒙古":  "https://images.unsplash.com/photo-1504701954957-2010ec3bcec1?w=1200",
-}
-DEFAULT_FALLBACK = "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200"
-
-
 def get_destination_image(dest: dict) -> str:
-    """从 Wikipedia 获取景点图片，失败时返回备用图"""
+    """
+    优先从 Wikipedia 获取景点图片；
+    失败时用目的地中文名作为 Picsum seed，保证每个地点图片唯一且稳定。
+    """
+    # 1. 尝试 Wikipedia
     try:
         resp = requests.get(
             "https://en.wikipedia.org/w/api.php",
@@ -53,14 +42,16 @@ def get_destination_image(dest: dict) -> str:
         pages = resp.json().get("query", {}).get("pages", {})
         for page in pages.values():
             if "thumbnail" in page:
-                print(f"[图片] 获取成功：{page['thumbnail']['source'][:60]}...")
+                print(f"[图片] Wikipedia 获取成功")
                 return page["thumbnail"]["source"]
     except Exception as e:
-        print(f"[图片] 获取失败: {e}")
+        print(f"[图片] Wikipedia 失败: {e}")
 
-    fallback = FALLBACK_IMAGES.get(dest.get("tag", ""), DEFAULT_FALLBACK)
-    print(f"[图片] 使用备用图")
-    return fallback
+    # 2. 用目的地名称作 seed，每个地点唯一且稳定
+    seed = urllib.parse.quote(dest["name"])
+    url = f"https://picsum.photos/seed/{seed}/1200/800"
+    print(f"[图片] 使用 Picsum seed 图: {dest['name']}")
+    return url
 
 
 # ────────────────────────────────────────
